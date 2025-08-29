@@ -1,0 +1,54 @@
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local hrp = character:WaitForChild("HumanoidRootPart")
+local humanoid = character:WaitForChild("Humanoid")
+local workspace = game:GetService("Workspace")
+local TweenService = game:GetService("TweenService")
+
+-- Function to shoot yourself with the taser
+local function SelfTase()
+    local taser = character:FindFirstChild("Taser") or player.Backpack:FindFirstChild("Taser")
+    if taser and taser:FindFirstChild("Fire") then
+        taser.Fire:FireServer(hrp.Position)
+    else
+        -- Fallback
+        hrp.Velocity = Vector3.new(0,150,0)
+    end
+    humanoid.PlatformStand = true
+    task.wait(0.3)
+    humanoid.PlatformStand = false
+end
+
+-- Teleport to fuse machine with hybrid method
+local function TeleportToFuse()
+    local fuse = workspace:FindFirstChild("FuseMachine")
+    if not fuse then
+        warn("FuseMachine not found!")
+        return
+    end
+    local targetPos = fuse.Position + Vector3.new(0,2,0)
+
+    -- Decide whether to teleport instantly or tween
+    if math.random(1,100) <= 80 then
+        -- Instant teleport (80%)
+        hrp.CFrame = CFrame.new(targetPos)
+    else
+        -- Tween movement (20%)
+        local tweenInfo = TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+        local tween = TweenService:Create(hrp, tweenInfo, {CFrame = CFrame.new(targetPos)})
+        tween:Play()
+        tween.Completed:Wait()
+    end
+end
+
+-- Combined Self-Tase → Fuse
+local function TaseToFuseHybrid()
+    -- Apply strong anti-cheat bypass logic here (disable collisions, PlatformStand etc.)
+    humanoid.PlatformStand = true
+    SelfTase()
+    TeleportToFuse()
+    humanoid.PlatformStand = false
+end
+
+-- Execute
+TaseToFuseHybrid()
